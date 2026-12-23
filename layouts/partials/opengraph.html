@@ -25,8 +25,11 @@
 {{- $permalink := .Permalink }}
 {{- $logo := absURL $s.logo }}
 {{- $author := $s.author }}
+{{- if reflect.IsMap $author }}
+  {{- $author = $author.name }}
+{{- end }}
 {{- with $p.author }}
-  {{ $author := . }}
+  {{- $author = . }}
 {{- end }}
 {{- $image := absURL $s.fallBackOgImage }}
 {{- with $p.featureImage }}
@@ -85,7 +88,6 @@
   <meta name="keywords" content="{{ $mergedKeywordsString }}" />
 {{- end }}
 {{- if eq .Section $s.blogDir -}}
-  {{- $date := ( .Date.Format "2006-02-01") -}}
   {{- $date := (time .Date) }}
   {{- $lastMod := (time .Lastmod) }}
   {{- $categories := slice }}
@@ -101,7 +103,7 @@
   {{- end }}
   <script type="application/ld+json">
     {
-      "@context": "http://schema.org",
+      "@context": "https://schema.org",
       "@type": "BlogPosting",
       "mainEntityOfPage":"{{ $permalink }}",
       "name": "{{ $site }}",

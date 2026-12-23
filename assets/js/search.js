@@ -53,7 +53,7 @@ function initializeSearch(index) {
 
       results.forEach(function(result){
         let item = createEl('a');
-        item.href = `${result.link}?query=${query}`;
+        item.href = `${result.link}?query=${encodeURIComponent(query)}`;
         item.className = 'search_result';
         item.style.order = result.score;
         if(passive) {
@@ -63,9 +63,10 @@ function initializeSearch(index) {
           item.appendChild(itemTitle);
 
           let itemDescription = createEl('p');
-          // position of first search term instance
-          let queryInstance = result.body.indexOf(query);
-          itemDescription.textContent = `${result.body.substring(queryInstance, queryInstance + 200)}`;
+          // position of first search term instance (case-insensitive)
+          let queryInstance = result.body.toLowerCase().indexOf(query.toLowerCase());
+          let startIdx = queryInstance > -1 ? queryInstance : 0;
+          itemDescription.textContent = `${result.body.substring(startIdx, startIdx + 200)}`;
           item.appendChild(itemDescription);
         } else {
           item.textContent = result.title;
@@ -142,7 +143,7 @@ function initializeSearch(index) {
       if(searchField) {
         searchField.addEventListener('input', function() {
           const searchTerm = searchField.value.trim().toLowerCase();
-          search(searchTerm, true);
+          search(searchTerm, null, true);
           wrapText(searchTerm, main);
         });
       }
@@ -199,32 +200,60 @@ function initializeSearch(index) {
 }
 
 function highlightSearchTerms(search, context, wrapper = 'mark', cssClass = '') {
-  const query = findQuery()
-  if(query){
-
-    let container = elem(context);
-    let reg = new RegExp("(" + search + ")", "gi");
-
-    function searchInNode(parentNode, search) {
-      forEach(parentNode, function (node) {
-        if (node.nodeType === 1) {
-          searchInNode(node, search);
-        } else if (
-          node.nodeType === 3 &&
-          reg.test(node.nodeValue)
-        ) {
-          let string = node.nodeValue.replace(reg, `<${wrapper} class="${cssClass}">$1</${wrapper}>`);
-          let span = document.createElement("span");
-          span.dataset.searched = "true";
-          span.innerHTML = string;
-          parentNode.replaceChild(span, node);
-        }
-      });
-    };
-
-    searchInNode(container, search);
-
+  const query = findQuery();
+  if (!query || !search) {
+    return;
   }
+
+  let container = elem(context);
+  if (!container) {
+    return;
+  }
+
+  const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let reg = new RegExp(`(${escaped})`, 'gi');
+
+  function searchInNode(parentNode) {
+    const children = Array.from(parentNode.childNodes);
+    children.forEach(function (node) {
+      if (node.nodeType === 1) {
+        const tag = node.tagName;
+        if (tag !== 'SCRIPT' && tag !== 'STYLE' && tag !== 'MARK') {
+          searchInNode(node);
+        }
+      } else if (node.nodeType === 3) {
+        const text = node.nodeValue;
+        if (!text || !reg.test(text)) {
+          return;
+        }
+        reg.lastIndex = 0;
+        const fragment = document.createDocumentFragment();
+        let lastIndex = 0;
+        let match;
+        while ((match = reg.exec(text)) !== null) {
+          if (match.index > lastIndex) {
+            fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+          }
+          const mark = document.createElement(wrapper);
+          if (cssClass) {
+            mark.className = cssClass;
+          }
+          mark.textContent = match[0];
+          fragment.appendChild(mark);
+          lastIndex = reg.lastIndex;
+          if (match[0].length === 0) {
+            reg.lastIndex += 1;
+          }
+        }
+        if (lastIndex < text.length) {
+          fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+        parentNode.replaceChild(fragment, node);
+      }
+    });
+  }
+
+  searchInNode(container);
 }
 
 window.addEventListener('load', function() {

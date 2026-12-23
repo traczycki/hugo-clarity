@@ -275,7 +275,7 @@ function fileClosure(){
       // Don't add a caption for featured images, inline images, or empty text
       if(
         image.matches(`.${featuredImageClass}`) ||
-        containsClass(image, 'alt' && !isInline) ||
+        (containsClass(image, 'alt') && !isInline) ||
         !captionText.length
       ) {
         addCaption = false
@@ -365,6 +365,9 @@ function fileClosure(){
     const tagsShowClass = 'jswidgetopen';
     const postTagsWrapper = elem(`.${tagsShowClass}`);
     target = target === null ? postTagsWrapper : target;
+    if (!target) {
+      return;
+    }
     const showingAllTags = target.matches(`.${tagsShowClass}`);
     const isExandButton = target.matches(`.${tagsButtonClass}`);
     const isCloseButton = target.matches(`.${tagsButtonClass2}`) || target.closest(`.${tagsButtonClass2}`);
@@ -396,11 +399,15 @@ function fileClosure(){
 
   (function navToggle() {
     elems('.nav_parent').forEach((link) => link.addEventListener('mouseenter', function(event) {
-      event.target.children[0].classList.add('nav_open')
+      if (event.target && event.target.children[0]) {
+        event.target.children[0].classList.add('nav_open')
+      }
     }));
 
     elems('.nav_parent').forEach((link) => link.addEventListener('mouseleave', function(event) {
-      event.target.children[0].classList.remove('nav_open')
+      if (event.target && event.target.children[0]) {
+        event.target.children[0].classList.remove('nav_open')
+      }
     }));
 
     doc.addEventListener('click', function(event){
@@ -409,17 +416,21 @@ function fileClosure(){
       const navCloseIconClass = '.nav_close';
       const navClose = elem(navCloseIconClass);
       const isNavToggle = target.matches(navCloseIconClass) || target.closest(navCloseIconClass);
-      const harmburgerIcon = navClose.firstElementChild.firstElementChild;
+      const harmburgerIcon = navClose && navClose.firstElementChild ? navClose.firstElementChild.firstElementChild : null;
       if(isNavToggle) {
         event.preventDefault();
         modifyClass(doc, open);
-        modifyClass(harmburgerIcon, 'isopen');
+        if (harmburgerIcon) {
+          modifyClass(harmburgerIcon, 'isopen');
+        }
       }
 
       if(!target.closest('.nav') && elem(`.${open}`)) {
         modifyClass(doc, open);
         let navIsOpen = containsClass(doc, open);
-        !navIsOpen  ? modifyClass(harmburgerIcon, 'isopen') : false;
+        if (!navIsOpen && harmburgerIcon) {
+          modifyClass(harmburgerIcon, 'isopen');
+        }
       }
 
       const navItem = 'nav_item';
@@ -453,6 +464,9 @@ function fileClosure(){
   (function ifiOS(){
     // modify backto top button
     const backToTopButton = elem('.to_top');
+    if (!backToTopButton) {
+      return;
+    }
     const thisOS = getMobileOperatingSystem();
     const ios = 'ios';
     if(backToTopButton && thisOS === 'iOS') {
@@ -494,7 +508,7 @@ function fileClosure(){
       const linkedin = '.linkedin';
       const target = event.target;
       if(target.matches(linkedin) || target.closest(linkedin)) {
-        window.open('http://www.linkedin.com/shareArticle?mini=true&url='+encodeURIComponent(window.location.href), '', 'left=0,top=0,width=650,height=420,personalbar=0,toolbar=0,scrollbars=0,resizable=0');
+        window.open('https://www.linkedin.com/shareArticle?mini=true&url='+encodeURIComponent(window.location.href), '', 'left=0,top=0,width=650,height=420,personalbar=0,toolbar=0,scrollbars=0,resizable=0');
       }
     });
   })();
@@ -502,4 +516,8 @@ function fileClosure(){
   // add new code above this line
 }
 
-window.addEventListener(pageHasLoaded, fileClosure());
+if (document.readyState === 'loading') {
+  window.addEventListener(pageHasLoaded, fileClosure);
+} else {
+  fileClosure();
+}

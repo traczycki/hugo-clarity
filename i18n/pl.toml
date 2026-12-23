@@ -20,7 +20,7 @@ other = "Ostatnie Wpisy"
 other = "Zagubiony"
 
 [could_not_find]
-other = "Nie możemy znaleźc strony, której szukasz"
+other = "Nie możemy znaleźć strony, której szukasz"
 
 [go_back]
 other = "Powrót"
@@ -58,13 +58,22 @@ other = "Wpisy w tej serii"
 [post_navigation]
 other = "Nawigacja między wpisami"
 
+[main_navigation]
+other = "Nawigacja główna"
+
+[color_mode]
+other = "Zmień motyw kolorystyczny"
+
+[to_top]
+other = "Wróć na górę"
+
 # search
 [quick_links]
   other = "Wyniki"
 [no_matches]
   other = "Nic nie znaleziono"
 [search_field_placeholder]
-  other = "Search the knowledge base"
+  other = "Szukaj w bazie wiedzy"
 [blog_search_field_placeholder]
   other = "Szukaj..."
 [search_results_label]

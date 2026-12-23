@@ -24,7 +24,7 @@
 {{ $plausible := $config.plausible_analytics }}
 {{- if $plausible.enable }}
 <script async defer data-domain="{{ $plausible.websiteDomain }}"
-src='https://{{ default "plausible.io" $plausible.plausibleDomain }}/js/{{ default "plausible" $plausible.scritpName }}.js'>
+src='https://{{ default "plausible.io" $plausible.plausibleDomain }}/js/{{ default "plausible" $plausible.scriptName }}.js'>
 </script>
 {{- end }}
 
